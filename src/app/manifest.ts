@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Planeta pasantías",
     short_name: "Planeta",
-    description: "Joshua y Tifa planean prácticas cerca en el verano 2027.",
+    description: "Dos perfiles comparan prácticas, distancias y trámites.",
     start_url: "/",
     scope: "/",
     display: "standalone",

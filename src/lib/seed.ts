@@ -1,8 +1,16 @@
 import raw from "../../data/seed.json"
+import chilePlaces from "../../data/chile/places.json"
+import { emptyPlan, normalizePlan } from "./plan"
 import type { Person, PersonId, Place, PlaceType, Workspace } from "./types"
 
 export function seedWorkspace(): Workspace {
-  return structuredClone(raw) as Workspace
+  const base = structuredClone(raw) as Workspace
+  const extra = (Array.isArray(chilePlaces) ? chilePlaces : []) as Place[]
+  return {
+    ...base,
+    places: extra.length > 0 ? [...base.places, ...extra] : base.places,
+    plan: emptyPlan(),
+  }
 }
 
 export function blankPlace(personId: PersonId, type?: PlaceType): Place {
@@ -78,6 +86,7 @@ export function normalizeWorkspace(input: Workspace): Workspace {
     people,
     places,
     updatedAt: input.updatedAt || new Date().toISOString(),
+    plan: normalizePlan(input.plan),
   }
 }
 

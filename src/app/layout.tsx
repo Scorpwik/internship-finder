@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 
 export const metadata: Metadata = {
   title: "Planeta · pasantías 2027",
-  description: "Joshua y Tifa planean prácticas cerca una de la otra en el verano 2027.",
+  description: "Buscador de pasantías con un globo: dos perfiles, distancias y trámites.",
   applicationName: "Planeta",
   appleWebApp: { capable: true, title: "Planeta", statusBarStyle: "black-translucent" },
   icons: {

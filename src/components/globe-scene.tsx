@@ -14,7 +14,7 @@ export interface GlobePin {
   radius: number
   name: string
   city: string
-  personId: PersonId
+  personId: PersonId | "ambos" | "oferta" | "vivienda"
 }
 
 export interface GlobeArc {
@@ -25,6 +25,7 @@ export interface GlobeArc {
   endLng: number
   km: number
   active: boolean
+  tone?: "pair" | "user"
 }
 
 interface GlobeSceneProps {
@@ -94,7 +95,7 @@ export default function GlobeScene({ pins, arcs, onSelect, focus, onAltitude }: 
         arcStartLng={(arc) => (arc as GlobeArc).startLng}
         arcEndLat={(arc) => (arc as GlobeArc).endLat}
         arcEndLng={(arc) => (arc as GlobeArc).endLng}
-        arcColor={() => ["#5ce1ff", "#ff9a6e"]}
+        arcColor={(arc: object) => ((arc as GlobeArc).tone === "user" ? ["#f0e2c4", "#f0e2c4"] : ["#5ce1ff", "#ff9a6e"])}
         arcAltitude={(arc) => arcAltitude((arc as GlobeArc).km)}
         arcStroke={(arc) => ((arc as GlobeArc).active ? 0.85 : 0.35)}
         arcDashLength={0.45}

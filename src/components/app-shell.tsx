@@ -6,11 +6,17 @@ import { useEffect, useState } from "react"
 import { Toaster } from "@/components/ui/sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { AssistantPanel } from "@/components/assistant-panel"
+import { Onboarding } from "@/components/onboarding"
 import { useWorkspace } from "@/lib/workspace"
 
 const LINKS = [
-  { href: "/", label: "Planeta" },
+  { href: "/", label: "Inicio" },
+  { href: "/planeta", label: "Planeta" },
+  { href: "/ofertas", label: "Ofertas" },
   { href: "/pares", label: "Pares" },
+  { href: "/papeles", label: "Papeles" },
+  { href: "/vivienda", label: "Vivienda" },
   { href: "/lugares", label: "Lugares" },
   { href: "/perfiles", label: "Perfiles" },
 ]
@@ -32,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-3">
         <Link href="/" className="font-serif text-2xl tracking-tight">Planeta</Link>
         <p className="hidden text-xs text-muted-foreground sm:block">Pasantías cerca · verano 2027</p>
-        <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Secciones">
+        <nav className="ml-auto hidden max-w-[62%] items-center gap-1 overflow-x-auto lg:flex" aria-label="Secciones">
           {LINKS.map((link) => (
             <NavLink key={link.href} href={link.href} label={link.label} />
           ))}
@@ -59,11 +65,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="contenido" className="min-h-0 flex-1 overflow-hidden">
         {children}
       </main>
-      <nav className="flex shrink-0 border-t border-white/10 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Secciones">
+      <nav className="flex shrink-0 gap-1 overflow-x-auto border-t border-white/10 px-1 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Secciones">
         {LINKS.map((link) => (
           <NavLink key={link.href} href={link.href} label={link.label} mobile />
         ))}
       </nav>
+      <Onboarding />
+      <AssistantPanel />
       <Toaster />
     </div>
   )
@@ -78,7 +86,7 @@ function NavLink({ href, label, mobile = false }: { href: string; label: string;
       aria-current={active ? "page" : undefined}
       className={
         mobile
-          ? `flex min-h-12 flex-1 items-center justify-center text-sm ${active ? "text-foreground" : "text-muted-foreground"}`
+          ? `flex min-h-12 shrink-0 items-center justify-center px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9fdfff] ${active ? "text-foreground" : "text-muted-foreground"}`
           : `rounded-full px-3 py-1.5 text-sm ${active ? "bg-white/10 text-foreground" : "text-muted-foreground"}`
       }
     >
@@ -103,7 +111,7 @@ function Gate() {
         </div>
         <p className="text-xs tracking-[0.22em] text-muted-foreground uppercase">Verano 2027</p>
         <h1 className="mt-2 font-serif text-5xl">Planeta</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Joshua y Tifa, buscando prácticas que queden cerca.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Dos perfiles, buscando prácticas que queden cerca.</p>
         <form
           className="mt-6 space-y-3"
           onSubmit={(event) => {

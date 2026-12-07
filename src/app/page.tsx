@@ -1,7 +1,7 @@
-import { PlanetScreen } from "@/components/planet-screen"
+import { HomeScreen } from "@/components/home-screen"
 
 export const instant = false
 
 export default function Page() {
-  return <PlanetScreen />
+  return <HomeScreen />
 }

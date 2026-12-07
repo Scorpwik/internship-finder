@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { digest } from "./passcode"
 import { normalizeWorkspace, seedWorkspace } from "./seed"
 import { createStore, readLocalWorkspace, type WorkspaceStore } from "./storage"
-import type { Person, PersonId, Place, Workspace } from "./types"
+import type { Comparison, Person, PersonId, Place, PlanState, UserListing, Workspace } from "./types"
 
 const ACTIVE_KEY = "planeta.activePerson"
 const UNLOCK_KEY = "planeta.unlock"
@@ -25,6 +25,14 @@ interface WorkspaceApi {
   importPlaces: (places: Place[]) => number
   replaceAll: (workspace: Workspace) => void
   resetSeed: () => void
+  setDestination: (id: string) => void
+  toggleCheck: (id: string) => void
+  setNote: (id: string, note: string) => void
+  updatePlan: (patch: Partial<PlanState>) => void
+  addListing: (listing: UserListing) => void
+  removeListing: (id: string) => void
+  addComparison: (comparison: Comparison) => void
+  removeComparison: (id: string) => void
 }
 
 const WorkspaceContext = createContext<WorkspaceApi | null>(null)
@@ -162,7 +170,45 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       },
       resetSeed: () => {
         setUnlocked(true)
-        commit({ ...seedWorkspace(), passcodeHash: workspace.passcodeHash, updatedAt: new Date().toISOString() })
+        const seed = seedWorkspace()
+        commit({
+          ...seed,
+          passcodeHash: workspace.passcodeHash,
+          plan: workspace.plan ?? seed.plan,
+          updatedAt: new Date().toISOString(),
+        })
+      },
+      setDestination: (id) => {
+        commit({ ...workspace, plan: { ...(workspace.plan ?? seedWorkspace().plan!), destinationId: id } })
+      },
+      toggleCheck: (id) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, checks: { ...plan.checks, [id]: !plan.checks[id] } } })
+      },
+      setNote: (id, note) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, notes: { ...plan.notes, [id]: note } } })
+      },
+      updatePlan: (patch) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, ...patch } })
+      },
+      addListing: (listing) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, listings: [listing, ...plan.listings].slice(0, 40) } })
+      },
+      removeListing: (id) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, listings: plan.listings.filter((item) => item.id !== id) } })
+      },
+      addComparison: (comparison) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        const rest = plan.comparisons.filter((item) => item.id !== comparison.id)
+        commit({ ...workspace, plan: { ...plan, comparisons: [comparison, ...rest].slice(0, 12) } })
+      },
+      removeComparison: (id) => {
+        const plan = workspace.plan ?? seedWorkspace().plan!
+        commit({ ...workspace, plan: { ...plan, comparisons: plan.comparisons.filter((item) => item.id !== id) } })
       },
     }
   }, [activePersonId, mode, ready, storageNote, unlocked, workspace])

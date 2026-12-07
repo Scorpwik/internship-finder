@@ -79,12 +79,64 @@ export interface Place {
   updatedAt: string
 }
 
+export type CountryCode = "CO" | "CL"
+
+export interface CostLine {
+  id: string
+  label: string
+  amount: string
+  currency: string
+}
+
+export interface TimelineItem {
+  id: string
+  title: string
+  date: string
+  scope: string
+}
+
+export interface UserListing {
+  id: string
+  destinationId: string
+  personId: PersonId
+  title: string
+  neighborhood: string
+  priceCop: number | null
+  url: string
+  lat: number | null
+  lng: number | null
+  furnished: "si" | "no" | "no-se"
+  note: string
+}
+
+export interface Comparison {
+  id: string
+  fromId: string
+  toId: string
+  fromName: string
+  toName: string
+  km: number
+  drivingMinutes: number | null
+  createdAt: string
+}
+
+export interface PlanState {
+  destinationId: string
+  checks: Record<string, boolean>
+  notes: Record<string, string>
+  costs: CostLine[]
+  timeline: TimelineItem[]
+  listings: UserListing[]
+  comparisons: Comparison[]
+}
+
 export interface Workspace {
   version: 1
   passcodeHash: string | null
   people: Person[]
   places: Place[]
   updatedAt: string
+  plan?: PlanState
 }
 
 export interface MatchOptions {

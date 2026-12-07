@@ -6,7 +6,11 @@ import { FilterFields, matchOptions, useFilters, useMatchOptions } from "@/compo
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { formatKm } from "@/lib/format"
+import { placeMatchesDestination } from "@/lib/destinations"
 import { nearestPartner, placeMatches, rankPairs, textHits } from "@/lib/match"
+import { collectPoints } from "@/lib/points"
+import { estimateLabel } from "@/lib/travel-client"
+import type { Offer } from "@/lib/offers"
 import { useWorkspace } from "@/lib/workspace"
 import type { Person, Place } from "@/lib/types"
 import type { GlobeArc, GlobePin } from "@/components/globe-scene"
@@ -22,7 +26,7 @@ const CityMap = dynamic(() => import("@/components/city-map"), {
 })
 
 export function PlanetScreen() {
-  const { workspace } = useWorkspace()
+  const { workspace, addComparison, removeComparison } = useWorkspace()
   const filters = useFilters()
   const options = useMatchOptions()
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -30,6 +34,9 @@ export function PlanetScreen() {
   const [altitude, setAltitude] = useState(1.65)
   const [view, setView] = useState({ lat: 5.4, lng: -74.85 })
   const [focus, setFocus] = useState<{ lat: number; lng: number; altitude: number; key: number } | null>(null)
+  const [fromId, setFromId] = useState("")
+  const [toId, setToId] = useState("")
+  const [offers, setOffers] = useState<Offer[]>([])
 
   useEffect(() => {
     const id = window.sessionStorage.getItem("planeta.focus")
@@ -46,14 +53,28 @@ export function PlanetScreen() {
     return () => window.clearTimeout(handle)
   }, [workspace.places])
 
+  useEffect(() => {
+    void fetch("/api/ofertas")
+      .then((response) => response.ok ? response.json() as Promise<{ offers: Offer[] }> : { offers: [] })
+      .then((data) => setOffers(data.offers ?? []))
+      .catch(() => setOffers([]))
+  }, [])
+
+  const destinationId = workspace.plan?.destinationId ?? "todas"
+  const points = useMemo(
+    () => collectPoints(workspace.places, workspace.plan?.listings ?? []),
+    [workspace.places, workspace.plan?.listings],
+  )
+
   const visible = useMemo(() => {
     return workspace.places.filter((place) => {
+      if (!placeMatchesDestination(place.city, destinationId)) return false
       if (filters.who !== "ambos" && place.personId !== filters.who) return false
       const person = workspace.people.find((item) => item.id === place.personId)
       if (!person) return false
       return placeMatches(person, place, options).ok && textHits(place, filters.query)
     })
-  }, [filters.query, filters.who, options, workspace.people, workspace.places])
+  }, [destinationId, filters.query, filters.who, options, workspace.people, workspace.places])
 
   const pairs = useMemo(
     () => rankPairs(workspace.people, visible, options).slice(0, 5),
@@ -117,6 +138,39 @@ export function PlanetScreen() {
       endLng: pair.b.lng,
       km: pair.km,
       active: selected != null && (selected.id === pair.a.id || selected.id === pair.b.id),
+      tone: "pair" as const,
+    }]
+  })
+
+  const userArcs: GlobeArc[] = (workspace.plan?.comparisons ?? []).flatMap((item) => {
+    const from = points.find((point) => point.id === item.fromId)
+    const to = points.find((point) => point.id === item.toId)
+    if (!from || !to) return []
+    return [{
+      id: item.id,
+      startLat: from.lat,
+      startLng: from.lng,
+      endLat: to.lat,
+      endLng: to.lng,
+      km: item.km,
+      active: true,
+      tone: "user" as const,
+    }]
+  })
+
+  const offerPins: GlobePin[] = offers.flatMap((offer) => {
+    if (offer.lat == null || offer.lng == null) return []
+    if (destinationId !== "todas" && offer.destinationId && offer.destinationId !== destinationId) return []
+    if (offer.level === "web") return []
+    return [{
+      id: `offer-${offer.id}`,
+      lat: offer.lat,
+      lng: offer.lng,
+      color: "#e7d48b",
+      radius: 0.22,
+      name: offer.title,
+      city: offer.city ?? "",
+      personId: "oferta" as const,
     }]
   })
 
@@ -150,6 +204,7 @@ export function PlanetScreen() {
         </div>
         <div className="border-b border-white/10 px-4 py-4">
           <FilterFields />
+          <CompareFields points={points} fromId={fromId} toId={toId} setFromId={setFromId} setToId={setToId} onDraw={() => void draw(points, fromId, toId, addComparison)} comparisons={workspace.plan?.comparisons ?? []} onRemove={removeComparison} />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
           <PlaceList places={visible} people={workspace.people} selectedId={selectedId} onSelect={choose} options={options} />
@@ -183,8 +238,8 @@ export function PlanetScreen() {
         </div>
         {surface === "globe" ? (
           <GlobeScene
-            pins={pins}
-            arcs={arcs}
+            pins={[...pins, ...offerPins]}
+            arcs={[...arcs, ...userArcs]}
             onSelect={choose}
             focus={focus}
             onAltitude={(next, lat, lng) => {
@@ -212,13 +267,14 @@ export function PlanetScreen() {
                 ? { from: [selected.lng, selected.lat], to: [partner.place.lng!, partner.place.lat!] }
                 : null
             }
+            links={userArcs.map((arc) => ({ from: [arc.startLng, arc.startLat] as [number, number], to: [arc.endLng, arc.endLat] as [number, number] }))}
             onLeave={() => setSurface("globe")}
           />
         )}
         {selected ? (
           <article className="glass absolute inset-x-3 bottom-3 rounded-3xl p-4 sm:max-w-md">
             <p className="text-xs tracking-wide uppercase" style={{ color: personColor(workspace.people, selected.personId) }}>
-              {selected.personId === "joshua" ? "Joshua" : "Tifa"} · {selected.city}
+              {workspace.people.find((person) => person.id === selected.personId)?.name ?? "Perfil"} · {selected.city}
             </p>
             <h2 className="font-serif text-2xl leading-tight">{selected.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{selected.category}</p>
@@ -245,8 +301,8 @@ export function PlanetScreen() {
             </div>
           </article>
         ) : (
-          <p className="glass absolute bottom-3 left-3 hidden rounded-full px-3 py-1.5 text-xs text-muted-foreground sm:block">
-            Cian es Joshua. Coral es Tifa. Los arcos unen los pares más cercanos.
+          <p className="glass absolute bottom-3 left-3 hidden max-w-sm rounded-full px-3 py-1.5 text-xs text-muted-foreground sm:block">
+            Cian y coral son los dos perfiles. El arco claro es una línea que pediste. Los puntos dorados son ofertas con ciudad.
           </p>
         )}
       </section>
@@ -313,4 +369,69 @@ function dim(personId: Place["personId"]): string {
 
 function personColor(people: Person[], id: Place["personId"]): string {
   return people.find((person) => person.id === id)?.color ?? "#fff"
+}
+
+function CompareFields({
+  points,
+  fromId,
+  toId,
+  setFromId,
+  setToId,
+  onDraw,
+  comparisons,
+  onRemove,
+}: {
+  points: ReturnType<typeof collectPoints>
+  fromId: string
+  toId: string
+  setFromId: (id: string) => void
+  setToId: (id: string) => void
+  onDraw: () => void
+  comparisons: { id: string; fromName: string; toName: string; km: number; drivingMinutes: number | null }[]
+  onRemove: (id: string) => void
+}) {
+  return (
+    <div className="mt-4 space-y-2">
+      <p className="text-sm">Unir dos puntos</p>
+      <select aria-label="Primer punto" value={fromId} onChange={(event) => setFromId(event.target.value)} className="h-10 w-full rounded-xl border border-white/10 bg-transparent px-2 text-sm">
+        <option value="">Primer punto</option>
+        {points.slice(0, 200).map((point) => <option key={point.id} value={point.id}>{point.name}</option>)}
+      </select>
+      <select aria-label="Segundo punto" value={toId} onChange={(event) => setToId(event.target.value)} className="h-10 w-full rounded-xl border border-white/10 bg-transparent px-2 text-sm">
+        <option value="">Segundo punto</option>
+        {points.slice(0, 200).map((point) => <option key={`b-${point.id}`} value={point.id}>{point.name}</option>)}
+      </select>
+      <button type="button" className="min-h-10 rounded-full bg-white/10 px-3 text-sm" onClick={onDraw}>Trazar línea</button>
+      <ul className="space-y-1">
+        {comparisons.map((item) => (
+          <li key={item.id} className="flex items-start justify-between gap-2 text-xs">
+            <span>{item.fromName} → {item.toName}: {formatKm(item.km)}{item.drivingMinutes != null ? ` · ${item.drivingMinutes} min en auto` : ""}</span>
+            <button type="button" className="underline" onClick={() => onRemove(item.id)}>Quitar</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+async function draw(
+  points: ReturnType<typeof collectPoints>,
+  fromId: string,
+  toId: string,
+  addComparison: (comparison: import("@/lib/types").Comparison) => void,
+) {
+  const from = points.find((point) => point.id === fromId)
+  const to = points.find((point) => point.id === toId)
+  if (!from || !to) return
+  const travel = await estimateLabel(from, to)
+  addComparison({
+    id: `${from.id}-${to.id}`,
+    fromId: from.id,
+    toId: to.id,
+    fromName: from.name,
+    toName: to.name,
+    km: travel.km,
+    drivingMinutes: travel.driving?.minutes ?? null,
+    createdAt: new Date().toISOString(),
+  })
 }

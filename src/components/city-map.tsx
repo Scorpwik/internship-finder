@@ -24,6 +24,7 @@ interface CityMapProps {
   pick?: boolean
   onPick?: (lat: number, lng: number) => void
   link?: { from: [number, number]; to: [number, number] } | null
+  links?: { from: [number, number]; to: [number, number] }[]
   onLeave?: () => void
   className?: string
 }
@@ -40,6 +41,7 @@ export default function CityMap({
   pick = false,
   onPick,
   link,
+  links = [],
   onLeave,
   className,
 }: CityMapProps) {
@@ -139,19 +141,16 @@ export default function CityMap({
     const map = mapRef.current
     const source = map?.getSource("link")
     if (!source || source.type !== "geojson") return
+    const lines = [...(link ? [link] : []), ...links]
     ;(source as GeoJSONSource).setData({
       type: "FeatureCollection",
-      features: link
-        ? [
-            {
-              type: "Feature",
-              properties: {},
-              geometry: { type: "LineString", coordinates: [link.from, link.to] },
-            },
-          ]
-        : [],
+      features: lines.map((line) => ({
+        type: "Feature" as const,
+        properties: {},
+        geometry: { type: "LineString" as const, coordinates: [line.from, line.to] },
+      })),
     })
-  }, [link])
+  }, [link, links])
 
   return <div ref={nodeRef} className={className ?? "h-full w-full"} />
 }
