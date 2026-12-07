@@ -24,10 +24,11 @@ export function AssistantPanel() {
     api: "/api/chat",
     body: () => ({
       context: {
-        places: workspace.places.slice(0, 120).map((place) => ({
+        places: workspace.places.map((place) => ({
           id: place.id,
           name: place.name,
           city: place.city,
+          category: place.category,
           lat: place.lat,
           lng: place.lng,
           personId: place.personId,

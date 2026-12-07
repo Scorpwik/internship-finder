@@ -30,7 +30,19 @@
       "endDate": "2027-08-31",
       "cities": [
         "Medellín",
-        "Bogotá"
+        "Bogotá",
+        "Santiago",
+        "Valparaíso",
+        "Viña del Mar",
+        "Quilpué",
+        "Concepción",
+        "Valdivia",
+        "Temuco",
+        "Puerto Montt",
+        "Chillán",
+        "Rancagua",
+        "Chiloé",
+        "Chile (ciudad no indicada)"
       ],
       "modalities": [
         "presencial",
@@ -70,7 +82,19 @@
       "endDate": null,
       "cities": [
         "Medellín",
-        "Bogotá"
+        "Bogotá",
+        "Santiago",
+        "Valparaíso",
+        "Viña del Mar",
+        "Quilpué",
+        "Concepción",
+        "Valdivia",
+        "Temuco",
+        "Puerto Montt",
+        "Chillán",
+        "Rancagua",
+        "Chiloé",
+        "Chile (ciudad no indicada)"
       ],
       "modalities": [
         "presencial"

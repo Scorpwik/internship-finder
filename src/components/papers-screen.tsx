@@ -1,30 +1,25 @@
 "use client"
 
-import { useState } from "react"
-import { DestinationSelect } from "@/components/destination-select"
-import { GLOSSARY, PAPERS, paperProgress, type PaperRoute } from "@/lib/papers"
+import { GLOSSARY, PAPERS, paperProgress } from "@/lib/papers"
 import { useWorkspace } from "@/lib/workspace"
 
-const TABS: { id: PaperRoute["audience"] | "glosario"; label: string }[] = [
-  { id: "perfil-a", label: "Perfil A" },
-  { id: "perfil-b", label: "Perfil B" },
-  { id: "ambos", label: "Viaje" },
-  { id: "chile", label: "Chile" },
-  { id: "glosario", label: "Glosario" },
+const GROUPS: { title: string; ids: string[] }[] = [
+  { title: "PASEM", ids: ["reglas", "internacional", "nacional", "remoto", "programas", "dentro"] },
+  { title: "Migración Colombia", ids: ["viaje-co", "general"] },
+  { title: "Migración Chile", ids: ["chile"] },
+  { title: "Práctica veterinaria", ids: ["ces", "unal"] },
 ]
 
 export function PapersScreen() {
   const { workspace, toggleCheck, setNote, updatePlan } = useWorkspace()
   const plan = workspace.plan
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("perfil-a")
   const checks = plan?.checks ?? {}
-  const routes = PAPERS.filter((route) => route.audience === tab)
   const progress = paperProgress(checks)
 
   return (
     <div className="h-full overflow-y-auto px-4 py-6 sm:px-8">
-      <div className="mx-auto flex max-w-3xl flex-col gap-5">
-        <header>
+      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <header className="lg:col-span-2">
           <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">Trámites y papeles</p>
           <h1 className="mt-2 font-serif text-4xl">Paso a paso</h1>
           <p className="mt-3 text-sm text-muted-foreground">
@@ -33,38 +28,25 @@ export function PapersScreen() {
           <p className="mt-3 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-3 py-2 text-sm">
             Esto es información para orientarse, no asesoría legal ni migratoria. Cada ficha dice si la frase se leyó en una fuente pública y en qué fecha.
           </p>
-          <div className="mt-4"><DestinationSelect /></div>
         </header>
-        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Grupos de trámites">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
-              className={`min-h-10 shrink-0 rounded-full px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9fdfff] ${tab === item.id ? "bg-white/15" : "text-muted-foreground"}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        {tab === "glosario" ? (
-          <dl className="space-y-3">
-            {GLOSSARY.map((item) => (
-              <div key={item.term} className="glass rounded-3xl p-4">
-                <dt className="font-serif text-2xl">{item.term}</dt>
-                <dd className="mt-1 text-sm text-muted-foreground">{item.plain}</dd>
-              </div>
+        <nav className="hidden lg:block" aria-label="Temas">
+          <ul className="sticky top-4 space-y-2 text-sm">
+            {GROUPS.map((group) => (
+              <li key={group.title}><a className="underline-offset-4 hover:underline" href={`#${group.ids[0]}`}>{group.title}</a></li>
             ))}
-          </dl>
-        ) : routes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No hay fichas en este grupo.</p>
-        ) : (
-          routes.map((route) => (
-            <article key={route.id} className={`rounded-3xl border p-4 ${route.highlight ? "border-[#9fdfff]/50 bg-white/5" : "glass"}`}>
-              <h2 className="font-serif text-2xl">{route.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{route.summary}</p>
+            <li><a className="underline-offset-4 hover:underline" href="#glosario">Glosario</a></li>
+          </ul>
+        </nav>
+        <div className="flex flex-col gap-4">
+        {GROUPS.map((group) => {
+          const routes = PAPERS.filter((route) => group.ids.includes(route.id))
+          return (
+            <section key={group.title} id={group.ids[0]} className="scroll-mt-4">
+              <h2 className="sticky top-0 z-10 bg-[#070910]/95 py-2 font-serif text-3xl">{group.title}</h2>
+              {routes.map((route) => (
+                <details key={route.id} className="mt-3 rounded-3xl border border-white/10 p-4" open={route.highlight || group.title === "PASEM" && route.id === "internacional"}>
+                  <summary className="cursor-pointer font-serif text-2xl">{route.title}</summary>
+                  <p className="mt-2 text-sm text-muted-foreground">{route.summary}</p>
               <ol className="mt-4 space-y-4">
                 {route.steps.map((step, index) => (
                   <li key={step.id} className="rounded-2xl border border-white/10 p-3">
@@ -107,9 +89,22 @@ export function PapersScreen() {
                   </li>
                 ))}
               </ol>
-            </article>
-          ))
-        )}
+                </details>
+              ))}
+            </section>
+          )
+        })}
+        <details id="glosario" className="rounded-3xl border border-white/10 p-4">
+          <summary className="cursor-pointer font-serif text-2xl">Glosario</summary>
+          <dl className="mt-3 space-y-3">
+            {GLOSSARY.map((item) => (
+              <div key={item.term}>
+                <dt className="font-medium">{item.term}</dt>
+                <dd className="text-sm text-muted-foreground">{item.plain}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
         <section className="glass rounded-3xl p-4">
           <h2 className="font-serif text-2xl">Calendario</h2>
           <p className="mt-1 text-sm text-muted-foreground">Las fechas las escribes tú. Ninguna viene puesta como plazo oficial.</p>
@@ -175,6 +170,7 @@ export function PapersScreen() {
             ))}
           </ul>
         </section>
+        </div>
       </div>
     </div>
   )

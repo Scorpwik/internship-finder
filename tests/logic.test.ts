@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { parseCsv, placesFromCsv } from "../src/lib/csv"
+import { destinationForCity } from "../src/lib/destinations"
 import { haversineKm } from "../src/lib/geo"
 import { placeMatches, rankPairs } from "../src/lib/match"
 import { seedWorkspace } from "../src/lib/seed"
@@ -35,14 +36,23 @@ describe("distancias y pares", () => {
     assert.ok(unpinned.length > 40)
     for (const place of seed.places) {
       if (place.lat == null || place.lng == null) continue
-      assert.ok(place.lat > -5 && place.lat < 13)
-      assert.ok(place.lng < -66 && place.lng > -80)
+      const country = destinationForCity(place.city)?.country
+      if (country === "CL") {
+        assert.ok(place.lat < -17 && place.lat > -56, place.id)
+        assert.ok(place.lng < -66 && place.lng > -76, place.id)
+      } else {
+        assert.ok(place.lat > -5 && place.lat < 13, place.id)
+        assert.ok(place.lng < -66 && place.lng > -80, place.id)
+      }
     }
+    const chile = seed.places.filter((place) => place.id.startsWith("cl-"))
+    assert.equal(chile.length, 133)
+    assert.ok(!chile.some((place) => /joshua|tifa/i.test(`${place.name} ${place.notes} ${place.foreignNote}`)))
   })
 
   it("respeta la distancia máxima", () => {
     const seed = seedWorkspace()
-    const people = seed.people.map((person) => ({ ...person, maxDistanceKm: 1 }))
+    const people = seed.people.map((person) => ({ ...person, maxDistanceKm: 1, cities: ["Medellín", "Bogotá"] }))
     assert.equal(rankPairs(people, seed.places).length, 0)
   })
 

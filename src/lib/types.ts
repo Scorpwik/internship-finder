@@ -102,6 +102,8 @@ export interface UserListing {
   title: string
   neighborhood: string
   priceCop: number | null
+  currency?: "COP" | "CLP"
+  priceUsd?: number | null
   url: string
   lat: number | null
   lng: number | null

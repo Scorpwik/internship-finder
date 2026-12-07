@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { formatKm } from "@/lib/format"
 import { placeMatchesDestination } from "@/lib/destinations"
+import { CityChips, useCityParam } from "@/components/city-filter"
 import { nearestPartner, placeMatches, rankPairs, textHits } from "@/lib/match"
 import { collectPoints } from "@/lib/points"
 import { estimateLabel } from "@/lib/travel-client"
@@ -60,7 +61,7 @@ export function PlanetScreen() {
       .catch(() => setOffers([]))
   }, [])
 
-  const destinationId = workspace.plan?.destinationId ?? "todas"
+  const { ciudad: destinationId } = useCityParam()
   const points = useMemo(
     () => collectPoints(workspace.places, workspace.plan?.listings ?? []),
     [workspace.places, workspace.plan?.listings],
@@ -198,6 +199,7 @@ export function PlanetScreen() {
       <aside className="glass hidden w-[340px] shrink-0 flex-col border-y-0 border-l-0 lg:flex">
         <div className="border-b border-white/10 px-4 py-4">
           <p className="font-serif text-3xl leading-none">El mapa</p>
+          <div className="mt-3"><CityChips /></div>
           <p className="mt-2 text-sm text-muted-foreground">
             {pinnedCount} en el planeta · {hiddenCount} fuera de los filtros
           </p>

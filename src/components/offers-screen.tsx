@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { DestinationSelect } from "@/components/destination-select"
+import { CityChips, useCityParam } from "@/components/city-filter"
 import { formatKm } from "@/lib/format"
 import { haversineKm } from "@/lib/geo"
 import type { Offer, OffersPayload } from "@/lib/offers"
@@ -18,7 +18,7 @@ export function OffersScreen() {
   const [remoteOnly, setRemoteOnly] = useState(false)
   const [stack, setStack] = useState("")
   const [seen, setSeen] = useState<string[]>([])
-  const destinationId = workspace.plan?.destinationId ?? "todas"
+  const { ciudad: destinationId } = useCityParam()
 
   useEffect(() => {
     const stored = window.localStorage.getItem(SEEN_KEY)
@@ -67,14 +67,14 @@ export function OffersScreen() {
 
   return (
     <div className="h-full overflow-y-auto px-4 py-6 sm:px-8">
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
-        <header>
+      <div className="mx-auto flex max-w-6xl flex-col gap-4">
+        <header className="sticky top-0 z-10 -mx-4 border-b border-white/10 bg-[#070910]/90 px-4 py-3 backdrop-blur">
           <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">Ofertas en vivo</p>
-          <h1 className="mt-2 font-serif text-4xl">Avisos públicos</h1>
+          <h1 className="mt-1 font-serif text-4xl">Avisos públicos</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {payload ? `Actualizado ${ago(payload.updatedAt)}.` : "Buscando avisos…"} Si una fuente falla, las demás siguen.
           </p>
-          <div className="mt-3"><DestinationSelect /></div>
+          <div className="mt-3"><CityChips /></div>
         </header>
         <div className="flex flex-wrap gap-2">
           {(["practica", "junior", "web", "todas"] as const).map((item) => (
@@ -110,7 +110,7 @@ export function OffersScreen() {
             No hay avisos con este filtro ahora. Prueba «Web» o «Todas». Un tablero vacío no significa que no existan prácticas: solo que esta descarga no trajo ese título.
           </p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((offer) => (
               <li key={offer.id} className="glass rounded-3xl p-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs">

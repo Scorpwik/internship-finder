@@ -2,7 +2,7 @@
 
 Buscador de pasantías con un globo 3D: cruza los requisitos de dos perfiles con empresas e instituciones y muestra la distancia entre las opciones.
 
-La interfaz está en español. Los destinos del tablero son Medellín, Bogotá y Santiago. Los nombres de cada perfil se editan en la app.
+La interfaz está en español. El menú tiene seis secciones: Inicio, Mapa, Oportunidades, Ofertas, Vivienda y Papeles. Las ciudades se eligen con pastillas y quedan en la dirección de la página (`?ciudad=`). Los nombres de cada perfil se editan en Oportunidades, vista Perfiles.
 
 ## Capturas
 
@@ -34,14 +34,13 @@ La interfaz está en español. Los destinos del tablero son Medellín, Bogotá y
 
 ## Características
 
-- **Inicio.** Próximos pasos de cada perfil y el destino activo.
-- **Planeta.** Globo nocturno y mapa de ciudad. Los arcos unen los pares más cercanos. Se puede trazar una línea entre dos puntos (empresa, sede, barrio o aviso propio) y ver la distancia en línea recta y el tiempo en auto cuando OSRM responde.
-- **Ofertas.** Avisos de APIs públicas. Se marcan como nuevos si no se habían visto en ese navegador. Con la ciudad reconocida, el centro urbano se dibuja en el globo.
-- **Pares.** Combinaciones que cumplen los requisitos de ambos perfiles, de la más cercana a la más lejana.
-- **Papeles.** Listas guiadas por perfil, con avance guardado. Cada frase dice si se leyó en una fuente pública (`[OFICIAL]`) o si falta confirmar (`[NO CONFIRMADO]`).
-- **Vivienda.** Enlaces a buscadores, centros de barrio aproximados y un ordenador de parejas de avisos que la persona agrega.
-- **Asistente.** Preguntas sobre ofertas, lugares, papeles y vivienda. Si el dato no está en la app, lo dice.
-- **Chile.** Santiago está en el selector. Empresas, clínicas y arriendos concretos de Chile entran por `data/chile/places.json` cuando existan. Hasta entonces la ficha de migración no inventa requisitos.
+- **Inicio.** Resumen y próximos pasos de cada perfil.
+- **Mapa.** Globo y mapa de ciudad, con filtro de ciudad. Los arcos unen pares. Se puede trazar una línea entre dos puntos y ver la distancia y el tiempo en auto cuando OSRM responde. `/planeta` redirige aquí.
+- **Oportunidades.** Lugares, pares y perfiles en una página. Filtros de perfil, país, ciudad, tipo, estado y distancia máxima. `/lugares`, `/pares` y `/perfiles` redirigen aquí.
+- **Ofertas.** Avisos de APIs públicas, en grilla, con ciudad y remoto. Se marcan como nuevos si no se habían visto en ese navegador.
+- **Papeles.** Acordeones por tema: PASEM, migración a Colombia, migración a Chile y práctica veterinaria. Cada frase dice si se leyó en una fuente (`[OFICIAL]`) o si falta confirmar (`[NO CONFIRMADO]`).
+- **Vivienda.** Medianas y avisos con precio en moneda local, USD solo cuando la fuente lo trae, fecha de consulta y advertencias. El ordenador de parejas usa esas fichas y los avisos que se agregan. Una ficha marcada no entra en el orden.
+- **Asistente.** Preguntas sobre ofertas, lugares, papeles y vivienda, con el modelo estándar `google/gemini-2.5-flash-lite` (sin la variante `fast`). Si el dato no está en la app, lo dice.
 
 ## Stack
 
@@ -111,7 +110,7 @@ python3 scripts/build_seed.py --geocode
 
 `data/geocodes.json` guarda el resultado del geocodificador. `data/opciones.csv` es la plantilla de importación. En Perfiles se importa CSV o JSON y se exporta el tablero.
 
-`data/chile/places.json` empieza vacío. Ahí entran los lugares de Chile con la misma forma que el resto de lugares, sin datos personales nuevos.
+`data/chile/places.json` trae 133 lugares (89 del perfil de desarrollo y 44 del perfil veterinario) en Santiago, Valparaíso, Viña del Mar, Concepción, Valdivia y otras ciudades. Cada fila guarda el tipo (práctica abierta, programa, empresa sin práctica publicada, vencida u otro), el enlace, y las marcas de coordenadas aproximadas o de extranjero no confirmado. `data/housing/catalog.json` trae las fichas de arriendo de Colombia y Chile. Los precios en pesos colombianos pueden mostrar un USD aproximado citado en la fuente; los de Chile no, porque el paquete no incluye tasa de cambio.
 
 ## Ofertas y cron
 

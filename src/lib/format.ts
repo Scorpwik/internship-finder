@@ -3,6 +3,14 @@ const kmFormat = new Intl.NumberFormat("es-CO", {
   minimumFractionDigits: 0,
 })
 
+export function formatMoney(amount: number, currency: string): string {
+  return `${new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(amount)} ${currency}`
+}
+
+export function formatUsd(amount: number): string {
+  return `≈ ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)} USD`
+}
+
 export function formatKm(km: number): string {
   if (!Number.isFinite(km)) return "—"
   if (km < 1) return `${Math.round(km * 1000)} m`

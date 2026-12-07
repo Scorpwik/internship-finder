@@ -12,13 +12,11 @@ import { useWorkspace } from "@/lib/workspace"
 
 const LINKS = [
   { href: "/", label: "Inicio" },
-  { href: "/planeta", label: "Planeta" },
+  { href: "/mapa", label: "Mapa" },
+  { href: "/oportunidades", label: "Oportunidades" },
   { href: "/ofertas", label: "Ofertas" },
-  { href: "/pares", label: "Pares" },
-  { href: "/papeles", label: "Papeles" },
   { href: "/vivienda", label: "Vivienda" },
-  { href: "/lugares", label: "Lugares" },
-  { href: "/perfiles", label: "Perfiles" },
+  { href: "/papeles", label: "Papeles" },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -57,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 background: activePersonId === person.id ? "rgb(255 255 255 / 8%)" : "transparent",
               }}
             >
-              {person.name}
+              {person.id === "tifa" ? "Perfil B" : "Perfil A"}
             </button>
           ))}
         </div>

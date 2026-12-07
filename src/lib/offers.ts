@@ -43,6 +43,9 @@ export function isWebTitle(title: string): boolean {
 const CITY_POINTS: { test: RegExp; destinationId: string; city: string; lat: number; lng: number; country: string }[] = [
   { test: /medell[ií]n|envigado|sabaneta/i, destinationId: "medellin", city: "Medellín", lat: 6.2442, lng: -75.5812, country: "Colombia" },
   { test: /bogot[aá]/i, destinationId: "bogota", city: "Bogotá", lat: 4.711, lng: -74.0721, country: "Colombia" },
+  { test: /valpara[ií]so|viña del mar|vina del mar|quilpu[eé]/i, destinationId: "valparaiso", city: "Valparaíso", lat: -33.0243, lng: -71.5518, country: "Chile" },
+  { test: /concepci[oó]n/i, destinationId: "concepcion", city: "Concepción", lat: -36.84435, lng: -73.0765, country: "Chile" },
+  { test: /valdivia/i, destinationId: "valdivia", city: "Valdivia", lat: -39.8, lng: -73.253, country: "Chile" },
   { test: /santiago|chile/i, destinationId: "santiago", city: "Santiago", lat: -33.4377, lng: -70.65107, country: "Chile" },
 ]
 

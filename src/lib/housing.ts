@@ -1,4 +1,6 @@
+import catalogData from "../../data/housing/catalog.json"
 import { haversineKm } from "./geo"
+import { countryOfDestination } from "./destinations"
 import type { PersonId, UserListing } from "./types"
 
 export interface MapAnchor {
@@ -62,7 +64,43 @@ export const ANCHORS: MapAnchor[] = [
     name: "Santiago (centro de referencia)",
     lat: -33.4377,
     lng: -70.65107,
-    note: "Centro de la ciudad según Nominatim el 2026-12-07. No es una clínica ni un apartamento. El listado veterinario de Chile aún no está cargado.",
+    note: "Centro de la ciudad según Nominatim el 2026-12-07. No es un arriendo.",
+  },
+  {
+    id: "anchor-santiago-vet",
+    destinationId: "santiago",
+    personId: "tifa",
+    name: "Hospital veterinario de referencia en Santiago",
+    lat: -33.434,
+    lng: -70.589,
+    note: "Coordenada aproximada del hospital de Bilbao, tomada del paquete de Chile (2026-12-06). No es la puerta del edificio.",
+  },
+  {
+    id: "anchor-valparaiso",
+    destinationId: "valparaiso",
+    personId: "ambos",
+    name: "Viña del Mar (centro de referencia)",
+    lat: -33.0243,
+    lng: -71.5518,
+    note: "Centroide de las filas de Viña del Mar en el paquete de Chile (2026-12-06). Coordenadas aproximadas.",
+  },
+  {
+    id: "anchor-concepcion",
+    destinationId: "concepcion",
+    personId: "tifa",
+    name: "Referencia veterinaria en Concepción",
+    lat: -36.7249,
+    lng: -73.1168,
+    note: "Coordenada aproximada de una sede veterinaria del paquete de Chile (2026-12-06).",
+  },
+  {
+    id: "anchor-valdivia",
+    destinationId: "valdivia",
+    personId: "tifa",
+    name: "Hospital veterinario UACh, Valdivia",
+    lat: -39.8,
+    lng: -73.253,
+    note: "Coordenada aproximada del paquete de Chile (2026-12-06). No es un arriendo.",
   },
 ]
 
@@ -95,13 +133,57 @@ export const SEARCH_LINKS: Record<string, SearchLink[]> = {
   ],
 }
 
+export type CatalogKind = "mediana" | "aviso" | "residencia" | "pieza" | "coliving" | "nota"
+
+export interface CatalogHome {
+  id: string
+  destinationId: string
+  personId: PersonId | "ambos"
+  title: string
+  neighborhood: string
+  kind: CatalogKind
+  priceLocal: number | null
+  priceMin: number | null
+  priceMax: number | null
+  currency: "COP" | "CLP"
+  priceUsd: number | null
+  url: string
+  lat: number | null
+  lng: number | null
+  furnished: string
+  checked: string
+  source: string
+  approximate: boolean
+  warning: string
+  excludeFromRank: boolean
+  note: string
+}
+
+export const CATALOG: CatalogHome[] = catalogData as CatalogHome[]
+
+export interface RankableHome {
+  id: string
+  destinationId: string
+  personId: PersonId | "ambos"
+  title: string
+  neighborhood: string
+  priceLocal: number | null
+  currency: "COP" | "CLP"
+  priceUsd: number | null
+  url: string
+  lat: number | null
+  lng: number | null
+  note: string
+}
+
 export interface HousingPair {
-  a: UserListing
-  b: UserListing
+  a: RankableHome
+  b: RankableHome
   betweenKm: number
   aToWorkKm: number | null
   bToWorkKm: number | null
-  costCop: number | null
+  costLocal: number | null
+  currency: "COP" | "CLP" | null
 }
 
 export function rankHousingPairs(
@@ -110,23 +192,71 @@ export function rankHousingPairs(
   workA: { lat: number; lng: number } | null,
   workB: { lat: number; lng: number } | null,
 ): HousingPair[] {
-  const mine = listings.filter((item) => destinationId === "todas" || item.destinationId === destinationId)
-  const groupA = mine.filter((item) => item.personId === "joshua" && item.lat != null && item.lng != null)
-  const groupB = mine.filter((item) => item.personId === "tifa" && item.lat != null && item.lng != null)
-  const pairs: HousingPair[] = []
+  const pool = [
+    ...listings
+      .filter((item) => destinationId === "todas" || item.destinationId === destinationId)
+      .map(fromListing),
+    ...CATALOG
+      .filter((item) => !item.excludeFromRank && item.lat != null && item.lng != null)
+      .filter((item) => destinationId === "todas" || item.destinationId === destinationId)
+      .map(fromCatalog),
+  ]
+  const groupA = pool.filter((item) => item.personId === "joshua" || item.personId === "ambos")
+  const groupB = pool.filter((item) => item.personId === "tifa" || item.personId === "ambos")
+  const best = new Map<string, HousingPair>()
   for (const a of groupA) {
     for (const b of groupB) {
-      pairs.push({
+      if (a.id === b.id || a.lat == null || b.lat == null || a.lng == null || b.lng == null) continue
+      const pair: HousingPair = {
         a,
         b,
-        betweenKm: haversineKm(a.lat!, a.lng!, b.lat!, b.lng!),
-        aToWorkKm: workA ? haversineKm(a.lat!, a.lng!, workA.lat, workA.lng) : null,
-        bToWorkKm: workB ? haversineKm(b.lat!, b.lng!, workB.lat, workB.lng) : null,
-        costCop: a.priceCop != null && b.priceCop != null ? a.priceCop + b.priceCop : null,
-      })
+        betweenKm: haversineKm(a.lat, a.lng, b.lat, b.lng),
+        aToWorkKm: workA ? haversineKm(a.lat, a.lng, workA.lat, workA.lng) : null,
+        bToWorkKm: workB ? haversineKm(b.lat, b.lng, workB.lat, workB.lng) : null,
+        costLocal: a.priceLocal != null && b.priceLocal != null && a.currency === b.currency ? a.priceLocal + b.priceLocal : null,
+        currency: a.currency === b.currency ? a.currency : null,
+      }
+      const key = [a.id, b.id].sort().join("|")
+      const previous = best.get(key)
+      if (!previous || score(pair) < score(previous)) best.set(key, pair)
     }
   }
-  return pairs.sort((left, right) => score(left) - score(right))
+  return [...best.values()].sort((left, right) => score(left) - score(right))
+}
+
+function fromListing(item: UserListing): RankableHome {
+  const currency = item.currency ?? (countryOfDestination(item.destinationId) === "CL" ? "CLP" : "COP")
+  return {
+    id: item.id,
+    destinationId: item.destinationId,
+    personId: item.personId,
+    title: item.title,
+    neighborhood: item.neighborhood,
+    priceLocal: item.priceCop,
+    currency,
+    priceUsd: item.priceUsd ?? null,
+    url: item.url,
+    lat: item.lat,
+    lng: item.lng,
+    note: item.note,
+  }
+}
+
+function fromCatalog(item: CatalogHome): RankableHome {
+  return {
+    id: item.id,
+    destinationId: item.destinationId,
+    personId: item.personId,
+    title: item.title,
+    neighborhood: item.neighborhood,
+    priceLocal: item.priceLocal,
+    currency: item.currency,
+    priceUsd: item.priceUsd,
+    url: item.url,
+    lat: item.lat,
+    lng: item.lng,
+    note: item.warning,
+  }
 }
 
 function score(pair: HousingPair): number {
@@ -135,4 +265,4 @@ function score(pair: HousingPair): number {
 }
 
 export const HOUSING_NOTE =
-  "No hay arriendos verificados con precio en esta versión. Los puntos del mapa son centros de barrio o sedes de referencia, no apartamentos. El precio aparece solo si lo agregas tú, con el enlace del aviso."
+  "Los precios son de publicación o medianas de avisos, con la fecha en que se leyeron. No son contratos firmados. Las coordenadas de barrio son aproximadas. El USD aparece solo cuando la fuente lo traía: en Chile no hay tasa de cambio en el paquete, así que ahí se muestra solo el peso chileno. Un aviso marcado se enseña aparte y no entra en el orden."

@@ -8,7 +8,7 @@ import {
   type UIMessage,
 } from "ai"
 import { z } from "zod"
-import { rankHousingPairs, HOUSING_NOTE, SEARCH_LINKS } from "@/lib/housing"
+import { CATALOG, rankHousingPairs, HOUSING_NOTE, SEARCH_LINKS } from "@/lib/housing"
 import { loadOffers } from "@/lib/offers-server"
 import { findSteps, GLOSSARY } from "@/lib/papers"
 
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         inputSchema: z.object({ texto: z.string() }),
         execute: async ({ texto }) => {
           const needle = texto.toLowerCase()
-          const places = context.places.filter((place) => `${place.name} ${place.city}`.toLowerCase().includes(needle)).slice(0, 8)
+          const places = context.places.filter((place) => `${place.name} ${place.city} ${place.category ?? ""}`.toLowerCase().includes(needle)).slice(0, 8)
           return { lugares: places, aviso: places.length ? null : "Ese nombre no está en los lugares cargados." }
         },
       }),
@@ -89,22 +89,34 @@ export async function POST(request: Request) {
         },
       }),
       vivienda: tool({
-        description: "Sugiere parejas de alojamientos que la persona agregó y recuerda que no hay precios inventados.",
-        inputSchema: z.object({ destino: z.string().default("todas") }),
+        description: "Busca alojamientos investigados y los que la persona agregó. Devuelve precio en moneda local y USD solo si la ficha lo trae.",
+        inputSchema: z.object({ destino: z.string().default("santiago") }),
         execute: async ({ destino }) => {
-          const workA = context.anchors.find((item) => item.personId === "joshua" && (destino === "todas" || item.destinationId === destino)) ?? null
+          const workA = context.anchors.find((item) => item.personId !== "tifa" && (destino === "todas" || item.destinationId === destino)) ?? null
           const workB = context.anchors.find((item) => item.personId === "tifa" && (destino === "todas" || item.destinationId === destino)) ?? null
           const pairs = rankHousingPairs(context.listings, destino, workA, workB).slice(0, 5).map((pair) => ({
             a: pair.a.title,
             b: pair.b.title,
             entreKm: Math.round(pair.betweenKm * 10) / 10,
-            costoCop: pair.costCop,
+            costoLocal: pair.costLocal,
+            moneda: pair.currency,
+          }))
+          const fichas = CATALOG.filter((item) => destino === "todas" || item.destinationId === destino).slice(0, 8).map((item) => ({
+            titulo: item.title,
+            ciudad: item.destinationId,
+            precio: item.priceLocal,
+            moneda: item.currency,
+            usd: item.priceUsd,
+            url: item.url,
+            consultado: item.checked,
+            aviso: item.warning || null,
           }))
           return {
             nota: HOUSING_NOTE,
             parejas: pairs,
+            fichas,
             busquedas: SEARCH_LINKS[destino] ?? Object.values(SEARCH_LINKS).flat(),
-            aviso: pairs.length ? null : "Todavía no hay dos alojamientos con coordenadas, uno por perfil.",
+            aviso: pairs.length ? null : "En esa ciudad no hay dos alojamientos con coordenadas para armar una pareja.",
           }
         },
       }),
@@ -145,7 +157,7 @@ function limited(request: Request): boolean {
 }
 
 interface ChatContext {
-  places: { id: string; name: string; city: string; lat: number | null; lng: number | null; personId: "joshua" | "tifa" }[]
+  places: { id: string; name: string; city: string; category?: string; lat: number | null; lng: number | null; personId: "joshua" | "tifa" }[]
   listings: import("@/lib/types").UserListing[]
   anchors: { id: string; name: string; destinationId: string; personId: string; lat: number; lng: number }[]
 }

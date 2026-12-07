@@ -1,7 +1,7 @@
-import { PlanetScreen } from "@/components/planet-screen"
+import { redirect } from "next/navigation"
 
 export const instant = false
 
 export default function Page() {
-  return <PlanetScreen />
+  redirect("/mapa")
 }

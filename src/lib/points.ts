@@ -1,4 +1,4 @@
-import { ANCHORS, NEIGHBORHOODS } from "./housing"
+import { ANCHORS, CATALOG, NEIGHBORHOODS } from "./housing"
 import type { PersonId, Place, UserListing } from "./types"
 
 export interface NamedPoint {
@@ -54,7 +54,19 @@ export function collectPoints(places: Place[], listings: UserListing[]): NamedPo
       kind: "vivienda" as const,
     }]
   })
-  return [...fromPlaces, ...anchors, ...areas, ...homes]
+  const researched: NamedPoint[] = CATALOG.flatMap((item) => {
+    if (item.lat == null || item.lng == null || item.kind === "nota") return []
+    return [{
+      id: item.id,
+      name: item.title,
+      city: item.neighborhood || item.destinationId,
+      lat: item.lat,
+      lng: item.lng,
+      personId: item.personId,
+      kind: "vivienda" as const,
+    }]
+  })
+  return [...fromPlaces, ...anchors, ...areas, ...homes, ...researched]
 }
 
 export function findPoint(points: NamedPoint[], id: string): NamedPoint | null {

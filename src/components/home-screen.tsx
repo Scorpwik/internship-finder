@@ -24,8 +24,8 @@ export function HomeScreen() {
           <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">Dos perfiles, un destino</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Qué sigue</h1>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
-            El planeta cruza los requisitos de los dos perfiles con empresas e instituciones y mide la distancia.
-            Medellín, Bogotá y Santiago están en el mismo tablero. Los nombres se cambian en Perfiles.
+            El mapa cruza los requisitos de los dos perfiles con empresas e instituciones y mide la distancia.
+            Colombia y Chile están en el mismo tablero. Los nombres se editan en Oportunidades, vista Perfiles.
           </p>
           <div className="mt-4">
             <DestinationSelect />
@@ -44,7 +44,7 @@ export function HomeScreen() {
             return (
               <section key={person.id} className="glass rounded-3xl p-4">
                 <p className="text-xs tracking-wide uppercase" style={{ color: person.color }}>
-                  {index === 0 ? "Perfil A" : "Perfil B"} · {person.name}
+                  {index === 0 ? "Perfil A · desarrollo" : "Perfil B · veterinaria"}
                 </p>
                 <h2 className="mt-1 font-serif text-2xl">Próximos pasos</h2>
                 <p className="mt-1 text-xs text-muted-foreground">{progress.done} de {progress.total} casillas de papeles</p>
@@ -66,9 +66,9 @@ export function HomeScreen() {
         </div>
         <section className="grid gap-3 sm:grid-cols-3">
           {[
-            { href: "/planeta", title: "Planeta", text: "Globo, mapa y líneas entre dos puntos." },
-            { href: "/ofertas", title: "Ofertas", text: "Avisos públicos que se refrescan solos." },
-            { href: "/vivienda", title: "Vivienda", text: "Dos alojamientos, uno por perfil, y la distancia entre ellos." },
+            { href: "/mapa", title: "Mapa", text: "Globo, mapa y líneas entre dos puntos." },
+            { href: "/oportunidades", title: "Oportunidades", text: "Lugares, pares y perfiles en una sola lista." },
+            { href: "/vivienda", title: "Vivienda", text: "Precios citados y parejas de alojamiento por ciudad." },
           ].map((card) => (
             <Link key={card.href} href={card.href} className="glass rounded-3xl p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9fdfff]">
               <h2 className="font-serif text-2xl">{card.title}</h2>
@@ -78,7 +78,7 @@ export function HomeScreen() {
         </section>
         <section className="text-sm text-muted-foreground">
           <p>Ciudades del tablero: {DESTINATIONS.map((item) => `${item.city} (${item.countryName})`).join(", ")}.</p>
-          <p className="mt-2">Santiago ya se puede elegir. Empresas, clínicas y arriendos de Chile aparecen cuando el paquete de datos esté cargado. Mientras tanto no se inventan.</p>
+          <p className="mt-2">Chile incluye Santiago, Valparaíso y Viña del Mar, Concepción, Valdivia y otras ciudades con filas. Los precios de vivienda son los de la fuente, con la fecha de consulta.</p>
         </section>
       </div>
     </div>

@@ -60,7 +60,7 @@ export function PairsScreen() {
         <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Verano 2027</p>
         <h1 className="font-serif text-4xl">Pares más cercanos</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Cada fila es un lugar de Joshua y uno de Tifa que pasan sus requisitos, ordenados por distancia en línea recta.
+          Cada fila es un lugar de cada perfil que pasa sus requisitos, ordenados por distancia en línea recta.
           Los tiempos de viaje son estimados. {unpinned} lugares siguen sin coordenadas y no entran en este ranking.
         </p>
       </header>
@@ -82,7 +82,7 @@ export function PairsScreen() {
         </article>
       ) : (
         <p className="glass rounded-3xl p-5 text-sm text-muted-foreground">
-          Ningún par cabe en la distancia máxima. Sube los kilómetros de Joshua o de Tifa para incluir la otra ciudad.
+          Ningún par cabe en la distancia máxima. Sube los kilómetros en Oportunidades para incluir otra ciudad.
         </p>
       )}
       <ol className="space-y-3 pb-8">
@@ -128,12 +128,12 @@ export function PairsScreen() {
                   </Button>
                   {pair.a.careerUrl ? (
                     <a className="inline-flex h-9 items-center text-sm underline underline-offset-4" href={pair.a.careerUrl} target="_blank" rel="noreferrer">
-                      Empleo de Joshua
+                      Lugar del perfil A
                     </a>
                   ) : null}
                   {pair.b.careerUrl ? (
                     <a className="inline-flex h-9 items-center text-sm underline underline-offset-4" href={pair.b.careerUrl} target="_blank" rel="noreferrer">
-                      Ficha de Tifa
+                      Lugar del perfil B
                     </a>
                   ) : null
                   }

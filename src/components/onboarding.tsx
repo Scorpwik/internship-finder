@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 
 const STEPS = [
-  { title: "Inicio", text: "Aquí ves el siguiente paso de cada perfil. El menú Destino cambia entre Medellín, Bogotá y Santiago." },
-  { title: "Planeta", text: "El globo muestra los lugares. Puedes unir dos puntos y ver la distancia y el tiempo en auto." },
-  { title: "Ofertas", text: "Los avisos salen de tableros públicos. «Nuevo» es lo que no habías visto. Si una fuente falla, el resto sigue." },
-  { title: "Papeles", text: "Cada casilla se guarda. Lo marcado [OFICIAL] se leyó en una norma o una página. [NO CONFIRMADO] es un hueco, no un dato." },
-  { title: "Vivienda", text: "No hay precios inventados. Agrega dos avisos, uno por perfil, y la app los ordena por cercanía." },
+  { title: "Inicio", text: "Aquí ves el siguiente paso de cada perfil. Las ciudades se eligen con las pastillas y quedan en la dirección de la página." },
+  { title: "Mapa", text: "El globo muestra los lugares. Puedes unir dos puntos y ver la distancia y el tiempo en auto." },
+  { title: "Oportunidades", text: "Lugares, pares y perfiles viven en la misma página. Filtra por perfil, país, ciudad, tipo y distancia." },
+  { title: "Papeles", text: "Los temas están plegados: PASEM, migración y práctica veterinaria. [OFICIAL] se leyó en una fuente. [NO CONFIRMADO] es un hueco." },
+  { title: "Vivienda", text: "Hay medianas y avisos con precio y fecha. Elige la ciudad para ordenar parejas. Un aviso marcado no entra en el orden." },
   { title: "Preguntar", text: "El botón Preguntar responde con lo que hay en la app. Si no lo sabe, lo dice." },
 ]
 

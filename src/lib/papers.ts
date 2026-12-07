@@ -32,6 +32,14 @@ const CES = "https://www.ces.edu.co/internacional/soy-estudiante-externo/"
 const UNAL = "https://dre.unal.edu.co/index.php/movilidad/movilidad-entrante"
 const MIGRACION = "https://www.migracioncolombia.gov.co/"
 const CHILE = "https://tramites.extranjeria.gob.cl/"
+const SERMIG_TURISTA = "https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/"
+const SERMIG_PRORROGA = "https://serviciomigraciones.cl/permanencia-transitoria/prorroga/"
+const SERMIG_ESTUDIANTE = "https://serviciomigraciones.cl/residencia-temporal/subcategorias/estudiantes/"
+const SERMIG_FAQ = "https://serviciomigraciones.cl/preguntas-frecuentes/"
+const LEY_21325 = "https://www.bcn.cl/leychile/navegar?idNorma=1158549"
+const CUADRO_VISAS = "https://www.consulado.gob.cl/consulados/site/docs/20190220/20190220161313/cuadro_de_visas_corregido060326.pdf"
+const UACH_MIGRA = "https://internacional.uach.cl/ven-al-sur-de-chile/tramites-migratorios/"
+const UACH_VET = "https://veterinaria.uach.cl/estudiantes-de-distintos-paises-realizan-pasantias-en-el-hospital-veterinario-uach"
 const D6 = "2026-12-06"
 const D7 = "2026-12-07"
 
@@ -39,8 +47,8 @@ function oficial(text: string, sourceLabel: string, sourceUrl: string, verified 
   return { text, badge: "oficial", sourceLabel, sourceUrl, verified }
 }
 
-function abierto(text: string, sourceLabel: string, sourceUrl?: string): Claim {
-  return { text, badge: "no-confirmado", sourceLabel, sourceUrl, verified: D7 }
+function abierto(text: string, sourceLabel: string, sourceUrl?: string, verified = D7): Claim {
+  return { text, badge: "no-confirmado", sourceLabel, sourceUrl, verified }
 }
 
 export const PAPERS: PaperRoute[] = [
@@ -295,15 +303,97 @@ export const PAPERS: PaperRoute[] = [
     id: "chile",
     audience: "chile",
     title: "Chile",
-    summary: "El destino ya está en la app. El detalle de empresas, clínicas, arriendos y trámites de Chile llega en un paquete aparte. Hasta entonces no hay una lista de requisitos migratorios.",
+    summary: "Entrada y estadía para una práctica entre mayo y agosto de 2027, leído el 2026-12-06 en páginas del Estado chileno. No es asesoría legal. Una guía universitaria no es una fuente oficial.",
     steps: [
       {
-        id: "chile-portal",
-        title: "Abrir el portal oficial de extranjería de Chile",
-        detail: "El 7 de diciembre de 2026 respondió el portal de trámites. No leí ahí los requisitos para una práctica de una persona ecuatoriana, así que no los repito.",
+        id: "chile-turista",
+        title: "Entrar como turista, sin visa consular",
+        detail: "El cuadro de visas de Cancillería marca a Ecuador como país que no requiere visa para turismo, con 90 días. Conviene llevar pasaporte vigente y revisar el cuadro antes de comprar pasajes.",
+        claims: [oficial("Fila de Ecuador en el cuadro de visas: no requiere visa, 90 días. El PDF figura creado el 2026-03-06.", "Cancillería de Chile, cuadro de visas", CUADRO_VISAS, D6)],
+      },
+      {
+        id: "chile-plazo",
+        title: "Contar el plazo de permanencia transitoria",
+        detail: "Quien entra como turista puede permanecer hasta 90 días. La ley permite una sola prórroga, de hasta 90 días más. Hay que pedirla antes de que venza el plazo.",
         claims: [
-          oficial("El portal de trámites de extranjería de Chile respondió el 7 de diciembre de 2026. Sirve como entrada pública.", "Servicio Nacional de Migraciones, trámites", CHILE),
-          abierto("Los requisitos de visa o permiso para una práctica en Chile no están cargados. No uses esta pantalla como lista migratoria de Chile.", "Paquete de Chile aún no integrado"),
+          oficial("SERMIG describe la permanencia transitoria de turistas. La página indica actualización al 2025-10-14.", "SERMIG, turistas", SERMIG_TURISTA, D6),
+          oficial("La Ley 21.325, art. 48, permite prorrogar por una sola vez hasta 90 días. La BCN marca como última modificación el 2026-06-02.", "Biblioteca del Congreso Nacional, Ley 21.325", LEY_21325, D6),
+        ],
+      },
+      {
+        id: "chile-prorroga",
+        title: "Pedir la prórroga en línea, con documentos",
+        detail: "Se pide antes del vencimiento, con ClaveÚnica o cuenta del portal, pasaporte, tarjeta única migratoria, medios de subsistencia y el motivo. Tiene costo. El monto vigente no está en la página leída.",
+        claims: [
+          oficial("La prórroga se solicita en línea antes del vencimiento, con pasaporte, tarjeta única migratoria, medios de subsistencia y motivos. La página indica actualización al 2026-06-30.", "SERMIG, prórroga de permanencia transitoria", SERMIG_PRORROGA, D6),
+          abierto("Una guía de la Universidad Austral dice un costo cercano a 100 USD. Ese monto no está en la página de SERMIG leída.", "Guía universitaria UACh, no es fuente del Estado", UACH_MIGRA, D6),
+        ],
+      },
+      {
+        id: "chile-cuatro-meses",
+        title: "No dar por hecho que cuatro meses caben en el plazo",
+        detail: "Noventa días más una prórroga de noventa suman cerca de 180 días, y una práctica de unas 240 horas en cuatro meses podría caber si la prórroga se aprueba. Ninguna página oficial leída lo dice para prácticas.",
+        claims: [abierto("Que una práctica de mayo a agosto quepa en 90 días más una prórroga es una deducción, no una regla publicada para prácticas.", "Lectura del 2026-12-06", SERMIG_TURISTA)],
+      },
+      {
+        id: "chile-subsistencia",
+        title: "Demostrar medios lícitos para mantenerse",
+        detail: "SERMIG pide acreditar cómo se cubre la estadía. La prórroga acepta, entre otros, una cartola bancaria o una declaración jurada de expensas de un tercero.",
+        claims: [oficial("La página de turistas exige demostrar medios lícitos de mantención durante la estadía.", "SERMIG, turistas", SERMIG_TURISTA, D6)],
+      },
+      {
+        id: "chile-remunerada",
+        title: "No tratar una práctica pagada como turismo",
+        detail: "Quien tiene permanencia transitoria no puede realizar actividades remuneradas, salvo una autorización de SERMIG para actividades específicas y esporádicas. Una práctica con estipendio puede caer en esa regla. Hay que preguntarlo antes de aceptar.",
+        claims: [
+          oficial("Los titulares de permanencia transitoria no pueden realizar actividades remuneradas. La excepción es una autorización para actividades específicas y esporádicas.", "SERMIG, turistas", SERMIG_TURISTA, D6),
+          abierto("No está confirmado que un estipendio o una beca de práctica cuente como actividad remunerada, ni que una práctica sin pago o pagada fuera de Chile sea compatible con el turismo.", "Lectura del 2026-12-06", LEY_21325),
+        ],
+      },
+      {
+        id: "chile-remoto",
+        title: "No asumir que el trabajo remoto cabe en el turismo",
+        detail: "El texto oficial leído habla de actividades remuneradas en Chile o en el extranjero solo para la autorización excepcional. No apareció un pronunciamiento sobre trabajar remoto desde Chile como turista.",
+        claims: [abierto("No se encontró un pronunciamiento oficial sobre trabajo remoto para una empresa chilena o extranjera estando como turista.", "SERMIG, turistas", SERMIG_TURISTA)],
+      },
+      {
+        id: "chile-residencia",
+        title: "Si hace falta residencia de estudiante, pedirla desde el extranjero",
+        detail: "Existe residencia temporal para estudiantes de establecimientos reconocidos por el Estado. Solo se solicita desde fuera de Chile. Pide pasaporte con al menos un año de vigencia, antecedentes penales apostillados de no más de 60 días, foto, certificado de alumno regular o de matrícula y sustento económico. Está pensada para estudiar en una institución chilena.",
+        claims: [
+          oficial("La residencia temporal de estudiante se solicita desde el extranjero y exige pasaporte vigente de al menos un año, antecedentes apostillados, foto, certificado de alumno regular o matrícula y sustento económico. La página indica actualización al 2025-12-18.", "SERMIG, residencia de estudiantes", SERMIG_ESTUDIANTE, D6),
+          abierto("No está confirmado que una práctica en una empresa privada, sin matrícula en Chile, califique para esa residencia.", "SERMIG, residencia de estudiantes", SERMIG_ESTUDIANTE),
+        ],
+      },
+      {
+        id: "chile-dentro",
+        title: "No dejar el cambio de estatus para después de llegar",
+        detail: "Un turista no puede pedir residencia mientras está en Chile, salvo reunificación familiar o razones humanitarias. La decisión (residencia de estudiante desde el país de origen, o turismo sin remuneración) va antes del viaje.",
+        claims: [oficial("Las preguntas frecuentes de SERMIG dicen que un turista no puede solicitar residencia dentro de Chile, salvo excepciones de reunificación familiar o razones humanitarias. La página indica actualización al 2026-05-05.", "SERMIG, preguntas frecuentes", SERMIG_FAQ, D6)],
+      },
+      {
+        id: "chile-universidad",
+        title: "Leer aparte lo que dice una universidad anfitriona",
+        detail: "La Universidad Austral describe un flujo propio: pedir la residencia desde el extranjero y, si sigue en trámite, entrar como turista con el comprobante. También publica que su hospital veterinario recibe pasantías y pide carta de invitación del académico. Eso es una guía de la universidad, no una regla de SERMIG.",
+        claims: [
+          abierto("La guía migratoria de la UACh describe residencia desde el extranjero, entrada como turista con el comprobante y activación de la residencia al salir y reingresar. No es una página del Estado.", "Universidad Austral de Chile", UACH_MIGRA),
+          abierto("El hospital veterinario de la UACh indica carta de invitación para estadías cortas. Lo que SERMIG exige en ese caso concreto no está confirmado.", "Hospital veterinario UACh", UACH_VET),
+        ],
+      },
+      {
+        id: "chile-pendientes",
+        title: "Preguntar lo que sigue sin fuente oficial",
+        detail: "Antes de aceptar una práctica: si 240 horas sin remuneración caben como turista; si un estipendio exige permiso de trabajo; si una carta de invitación de un hospital universitario basta para entrar como turista; el costo y el plazo de la prórroga; y si el seguro médico es obligatorio para turistas. Las universidades suelen pedirlo. La preaprobación de una práctica internacional la da la coordinación de la carrera de origen: esta ficha no la verifica.",
+        claims: [abierto("Esos seis puntos no quedaron resueltos en las páginas oficiales leídas el 2026-12-06.", "SERMIG y Cancillería", SERMIG_TURISTA)],
+      },
+      {
+        id: "chile-contactos",
+        title: "Guardar los contactos oficiales, sin escribirles desde la app",
+        detail: "SERMIG publica el portal y un canal de ayuda. La embajada de Chile en Ecuador y el sitio de trámites consulares son la vía para una visa, si hiciera falta. El portal de trámites de extranjería es otra entrada pública.",
+        claims: [
+          oficial("Portal de SERMIG y de trámites de extranjería, usados como entrada pública.", "SERMIG", "https://serviciomigraciones.cl/", D6),
+          oficial("El portal de trámites de extranjería respondió el 7 de diciembre de 2026.", "Trámites de extranjería", CHILE, D7),
+          abierto("La embajada en Ecuador anunció el 2026-12-02 el restablecimiento del vuelo directo Quito–Santiago. No es un requisito migratorio.", "Embajada de Chile en Ecuador", "https://www.chile.gob.cl/ecuador"),
         ],
       },
     ],
@@ -321,6 +411,8 @@ export const GLOSSARY: { term: string; plain: string }[] = [
   { term: "RUTEC", plain: "Registro de trabajadores extranjeros del Ministerio del Trabajo. La empresa reporta ahí el contrato de una persona extranjera." },
   { term: "ARL", plain: "Aseguradora de riesgos laborales. En vinculación formativa el decreto exige afiliación. Quién la paga se define en el convenio, no en esta app." },
   { term: "Perfil A y Perfil B", plain: "Las dos personas del tablero. Perfil A es quien hace la práctica de desarrollo. Perfil B es quien hace la práctica veterinaria. Los nombres se pueden cambiar en Perfiles." },
+  { term: "Permanencia transitoria", plain: "La estadía de turista en Chile. En las páginas leídas dura hasta 90 días y admite una sola prórroga de hasta 90 días." },
+  { term: "SERMIG", plain: "Servicio Nacional de Migraciones de Chile. Publica las reglas de turismo, prórroga y residencia de estudiante citadas en la ficha de Chile." },
 ]
 
 export function paperProgress(checks: Record<string, boolean>, audience?: PaperRoute["audience"]): { done: number; total: number } {

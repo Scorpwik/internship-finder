@@ -90,8 +90,8 @@ export function FilterFields() {
         {(
           [
             ["ambos", "Los dos"],
-            ["joshua", "Joshua"],
-            ["tifa", "Tifa"],
+            ["joshua", "Perfil A"],
+            ["tifa", "Perfil B"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -123,7 +123,7 @@ export function FilterFields() {
         <div key={person.id} className="space-y-2">
           <div className="flex items-center justify-between text-xs">
             <Label htmlFor={`dist-${person.id}`}>
-              <span style={{ color: person.color }}>{person.name}</span>
+              <span style={{ color: person.color }}>{person.id === "tifa" ? "Perfil B" : "Perfil A"}</span>
               <span className="text-muted-foreground"> · máximo {person.maxDistanceKm} km</span>
             </Label>
           </div>
@@ -134,7 +134,7 @@ export function FilterFields() {
             step={5}
             value={[person.maxDistanceKm]}
             onValueChange={(value) => updatePerson(person.id, { maxDistanceKm: value[0] ?? 40 })}
-            aria-label={`Distancia máxima de ${person.name}`}
+            aria-label={`Distancia máxima del ${person.id === "tifa" ? "perfil B" : "perfil A"}`}
           />
         </div>
       ))}

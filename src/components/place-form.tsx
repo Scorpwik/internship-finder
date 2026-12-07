@@ -108,8 +108,8 @@ function FormBody({
           <Select value={draft.personId} onValueChange={(value) => patch({ personId: value as PersonId })}>
             <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="joshua">Joshua</SelectItem>
-              <SelectItem value="tifa">Tifa</SelectItem>
+              <SelectItem value="joshua">Perfil A</SelectItem>
+              <SelectItem value="tifa">Perfil B</SelectItem>
             </SelectContent>
           </Select>
         </Field>

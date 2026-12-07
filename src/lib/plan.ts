@@ -99,6 +99,8 @@ function normalizeListings(value: unknown): UserListing[] {
       title: row.title.slice(0, 120),
       neighborhood: typeof row.neighborhood === "string" ? row.neighborhood.slice(0, 80) : "",
       priceCop: typeof row.priceCop === "number" && Number.isFinite(row.priceCop) ? row.priceCop : null,
+      currency: row.currency === "CLP" || row.currency === "COP" ? row.currency : undefined,
+      priceUsd: typeof row.priceUsd === "number" && Number.isFinite(row.priceUsd) ? row.priceUsd : null,
       url: typeof row.url === "string" ? row.url.slice(0, 400) : "",
       lat: finite(row.lat),
       lng: finite(row.lng),

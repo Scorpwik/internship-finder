@@ -72,14 +72,14 @@ export function normalizeWorkspace(input: Workspace): Workspace {
       ...current,
       skills: current.skills ?? seedPerson.skills,
       excludes: current.excludes ?? seedPerson.excludes,
-      cities: current.cities ?? seedPerson.cities,
+      cities: mergeCities(seedPerson.cities, current.cities),
       modalities: current.modalities?.length ? current.modalities : seedPerson.modalities,
       languages: current.languages ?? seedPerson.languages,
       species: current.species ?? seedPerson.species,
       maxDistanceKm: clampDistance(current.maxDistanceKm, seedPerson.maxDistanceKm),
     }
   })
-  const places = input.places.filter((place) => place && typeof place.id === "string" && place.personId)
+  const places = mergePlaces(seed.places, input.places.filter((place) => place && typeof place.id === "string" && place.personId))
   return {
     version: 1,
     passcodeHash: typeof input.passcodeHash === "string" ? input.passcodeHash : null,
@@ -88,6 +88,20 @@ export function normalizeWorkspace(input: Workspace): Workspace {
     updatedAt: input.updatedAt || new Date().toISOString(),
     plan: normalizePlan(input.plan),
   }
+}
+
+function mergeCities(seedCities: string[], current: string[] | undefined): string[] {
+  const list = [...(current ?? [])]
+  for (const city of seedCities) {
+    if (!list.some((item) => item.toLowerCase() === city.toLowerCase())) list.push(city)
+  }
+  return list
+}
+
+function mergePlaces(seedPlaces: Place[], current: Place[]): Place[] {
+  const ids = new Set(current.map((place) => place.id))
+  const extra = seedPlaces.filter((place) => place.id.startsWith("cl-") && !ids.has(place.id))
+  return extra.length > 0 ? [...current, ...extra] : current
 }
 
 function clampDistance(value: number, fallback: number): number {
