@@ -30,10 +30,11 @@ export async function POST(request: Request) {
   const body = (await request.json()) as { messages?: UIMessage[]; context?: ChatContext }
   const messages = Array.isArray(body.messages) ? body.messages : []
   const context = body.context ?? emptyContext()
-  const model = process.env.AI_GATEWAY_MODEL || "google/gemini-2.5-flash-lite"
+  const model = standardModel(process.env.AI_GATEWAY_MODEL)
 
   const result = streamText({
     model,
+    reasoning: "none",
     system: [
       "Eres el asistente de Planeta, una app en español para comparar prácticas de dos perfiles.",
       "Responde en español, con frases cortas.",
@@ -120,6 +121,14 @@ export async function POST(request: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({ stream: result.stream }),
   })
+}
+
+/** Gemini 2.5 Flash Lite en tarifa estándar. Admite herramientas y no es la variante -fast. */
+const DEFAULT_MODEL = "google/gemini-2.5-flash-lite"
+
+function standardModel(requested: string | undefined): string {
+  const id = requested?.trim() || DEFAULT_MODEL
+  return id.endsWith("-fast") ? id.slice(0, -"-fast".length) : id
 }
 
 function limited(request: Request): boolean {

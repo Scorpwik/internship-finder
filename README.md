@@ -86,6 +86,8 @@ AI_GATEWAY_API_KEY=
 AI_GATEWAY_MODEL=google/gemini-2.5-flash-lite
 ```
 
+Ese modelo es la tarifa estándar de Gemini 2.5 Flash Lite en el AI Gateway: admite herramientas y no es la variante de pago `fast`. Si `AI_GATEWAY_MODEL` termina en `-fast`, la ruta lo ignora y usa el id base. El razonamiento queda en `none` para no gastar tokens extra.
+
 Si no hay clave ni token, el panel explica que el asistente no está configurado.
 
 `CRON_SECRET`, si se define, obliga a que el cron envíe `Authorization: Bearer <valor>`.
