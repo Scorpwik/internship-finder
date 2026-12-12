@@ -1,36 +1,34 @@
-# Planeta
+# internship-finder · Planeta
 
-Buscador de pasantías con un globo 3D: cruza los requisitos de dos perfiles con empresas e instituciones y muestra la distancia entre las opciones.
+**Planeta** es el nombre de la app; el repositorio se llama `internship-finder`. Es un buscador de pasantías con un globo 3D: cruza los requisitos de dos perfiles con empresas e instituciones y muestra la distancia entre las opciones, para ver qué opciones quedan cerca unas de otras.
 
-La interfaz está en español. El menú tiene seis secciones: Inicio, Mapa, Oportunidades, Ofertas, Vivienda y Papeles. Las ciudades se eligen con pastillas y quedan en la dirección de la página (`?ciudad=`). Los nombres de cada perfil se editan en Oportunidades, vista Perfiles.
+[![Demo en vivo](https://img.shields.io/badge/Demo-en%20vivo-2ea44f?style=for-the-badge)](https://internship-finder-woad.vercel.app) &nbsp; [internship-finder-woad.vercel.app](https://internship-finder-woad.vercel.app) (público, sin login)
 
-## Capturas
+<table>
+  <tr>
+    <td><img src="docs/capturas/mapa-escritorio.png" alt="Globo 3D con las opciones de los dos perfiles" width="420"></td>
+    <td><img src="docs/capturas/oportunidades-escritorio.png" alt="Lista de lugares con filtros" width="420"></td>
+    <td><img src="docs/capturas/mapa-movil.png" alt="Globo 3D en el celular" width="170"></td>
+  </tr>
+  <tr>
+    <td align="center">Mapa: globo 3D</td>
+    <td align="center">Oportunidades</td>
+    <td align="center">Mapa (celular)</td>
+  </tr>
+</table>
 
-### Planeta
+<details>
+<summary>Más capturas</summary>
 
-![Globo 3D con las opciones de dos perfiles](docs/capturas/planeta.png)
+![Inicio con los próximos pasos de cada perfil](docs/capturas/inicio-escritorio.png)
 
-### Mapa de ciudad
+![Papeles y trámites con casillas](docs/capturas/papeles-escritorio.png)
 
-![Mapa con los lugares geocodificados](docs/capturas/mapa.png)
+</details>
 
-### Pares
+## Autor y uso
 
-![Combinaciones ordenadas por distancia](docs/capturas/pares.png)
-
-### Vista móvil
-
-![Globo en la pantalla de un teléfono](docs/capturas/planeta-movil.png)
-
-### Inicio, papeles, ofertas y vivienda
-
-![Inicio con los próximos pasos](docs/capturas/inicio.png)
-
-![Trámites con casillas](docs/capturas/papeles.png)
-
-![Ofertas públicas](docs/capturas/ofertas.png)
-
-![Vivienda y búsquedas](docs/capturas/vivienda.png)
+Proyecto personal de **Joshua Lozada**. La interfaz está en español. El menú tiene seis secciones: Inicio, Mapa, Oportunidades, Ofertas, Vivienda y Papeles. Las ciudades se eligen con pastillas y quedan en la dirección de la página (`?ciudad=`). Los nombres de cada perfil se editan en Oportunidades, vista Perfiles.
 
 ## Características
 
